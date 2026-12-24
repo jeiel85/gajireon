@@ -147,14 +147,7 @@ private fun Play(filling: Filling, sound: Sound, soundOn: Boolean, setSound: () 
         else write(cell, if (filling.at(cell) == k) 0 else k)
     }
     /** Empties the chosen cell: its number, or else its notes. */
-    fun rub() {
-        val cell = chosen
-        if (cell < 0 || finished || board.given[cell]) { sound.tok(.08f); return }
-        if (filling.at(cell) != 0) { write(cell, 0); return }
-        var any = false
-        for (k in 1..n) if (filling.noted(cell, k) && filling.note(cell, k)) any = true
-        if (any) { version++; save(filling.log); sound.tok(.14f) } else sound.tok(.08f)
-    }
+    fun rub() { val cell = chosen; if (cell < 0 || finished || board.given[cell] || !write(cell, 0)) sound.tok(.08f) }
 
     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
         val px = LocalDensity.current.density
@@ -163,7 +156,7 @@ private fun Play(filling: Filling, sound: Sound, soundOn: Boolean, setSound: () 
         val wide = w > h && w >= 500 * px; val bar = 60 * px; val gap = 12 * px; val keys = 58 * px
         val column = if (wide) maxOf(.42f, 300 * px / w).coerceAtMost(.62f) else 1f
         val area = if (wide) Rect(gap, gap, w * (1f - column), h - gap) else Rect(gap, bar, w - gap, h - bar - keys - 4 * px)
-        val grid = remember(w, h) { Grid(board, area, 64 * px) }
+        val grid = remember(w, h) { Grid(board, area, 84 * px) }
         val c = grid.cell
 
         LaunchedEffect(w, h) {
@@ -192,8 +185,8 @@ private fun Play(filling: Filling, sound: Sound, soundOn: Boolean, setSound: () 
                     up = change.position; change.consume()
                     if (!change.pressed) break
                 }
-                // A tap chooses the cell the finger left from; a tap beside the board lets go of the choice.
-                if (!taken) { chosen = grid.cellAt(up) ?: -1; version++ }
+                // A tap chooses the cell the finger left from; a tap beside the board, but not one between the keys or on the words below, lets go of the choice.
+                if (!taken) { val cell = grid.cellAt(up); if (cell != null) chosen = cell else if (area.contains(up)) chosen = -1; version++ }
             }
         }) {
             time; version
@@ -229,10 +222,11 @@ private fun Play(filling: Filling, sound: Sound, soundOn: Boolean, setSound: () 
             Tool(if (soundOn) Icons.AutoMirrored.Outlined.VolumeUp else Icons.AutoMirrored.Outlined.VolumeOff, if (soundOn) "소리 끄기" else "소리 켜기", paper.ink, setSound)
             Tool(Icons.Outlined.GridView, "다 채운 판 보기", paper.ink, album)
         }
-        if (!finished) {
+        // The keys stand right above the bar of tools, in one column with it: where large type makes the bar taller, the keys move up and are not covered.
+        if (!finished) Column(Modifier.align(if (wide) Alignment.BottomEnd else Alignment.BottomCenter).fillMaxWidth(column)) {
             // The keys: one for every number, with how many of it are still to be written. Beside the board they stand in rows of three.
             val per = if (!wide) n else if (n == 4) 4 else 3
-            Column(Modifier.align(if (wide) Alignment.CenterEnd else Alignment.BottomCenter).padding(bottom = if (wide) 0.dp else 60.dp).fillMaxWidth(column).padding(horizontal = 10.dp)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
                 for (row in (1..n).chunked(per)) Row(Modifier.fillMaxWidth().height(58.dp)) {
                     for (k in row) {
                         val left = if (version >= 0) filling.left(k) else 0
@@ -246,11 +240,11 @@ private fun Play(filling: Filling, sound: Sound, soundOn: Boolean, setSound: () 
                     }
                 }
             }
-            Row(Modifier.align(if (wide) Alignment.BottomEnd else Alignment.BottomCenter).fillMaxWidth(column).heightIn(min = 60.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.background(if (small) paper.pencil.copy(alpha = .22f) else Color.Transparent, RoundedCornerShape(50))) { Tool(Icons.Outlined.Edit, if (small) "작게 적기 끄기" else "작게 적기 켜기", if (small) paper.pencil else paper.ink) { small = !small; sound.tok(.1f) } }
                 Tool(Icons.AutoMirrored.Outlined.Backspace, "고른 칸 지우기", paper.ink) { rub() }
                 val clashing = version >= 0 && (0 until board.cells).any { filling.clash(it) }
-                Text(if (clashing) "같은 숫자가 겹친 칸이 있어요" else if (small) "작게 적는 중이에요" else if (board.number == 1) "칸을 고르고 숫자를 눌러요. 줄과 굵은 네모마다 숫자는 한 번씩" else if (board.number == 2) "연필을 켜면 작게 적어 둘 수 있어요" else "",
+                Text(if (clashing) "같은 숫자가 겹친 칸이 있어요" else if (small) "작게 적는 중이에요" else if (board.number == 1) "칸을 고르고 숫자를 눌러요. 줄·굵은 네모마다 한 번씩" else if (board.number == 2) "연필을 켜면 작게 적어 둘 수 있어요" else "",
                     Modifier.weight(1f).padding(horizontal = 2.dp), color = paper.ink, fontSize = 14.sp, lineHeight = 19.sp, maxLines = 4, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 Tool(Icons.AutoMirrored.Outlined.Undo, "하나 되돌리기", paper.ink) { if (filling.undo()) { pops.clear(); glows.clear(); version++; save(filling.log); sound.tok(.18f) } }
                 Tool(Icons.Outlined.Lightbulb, "한 칸 채워 주기", paper.ink) { filling.hint()?.let { (cell, k) -> chosen = cell; write(cell, k) } }

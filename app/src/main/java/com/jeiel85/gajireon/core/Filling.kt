@@ -33,12 +33,15 @@ class Filling(val board: Board, log: String = "") {
     val empty get() = held.count { it == 0 }
     val done get() = held.indices.all { held[it] == board.solution[it] }
 
-    /** Writes [n] in [cell], or empties it with 0. False when the cell holds a given number, when nothing would change, or when the board is done. */
+    /**
+     * Writes [n] in [cell], or empties it with 0: its number, or else all its notes at once.
+     * False when the cell holds a given number, when nothing would change, or when the board is done.
+     */
     fun write(cell: Int, n: Int): Boolean {
-        if (done || cell !in held.indices || n !in 0..board.side || board.given[cell] || held[cell] == n) return false
-        held[cell] = n
+        if (done || cell !in held.indices || n !in 0..board.side || board.given[cell] || (held[cell] == n && (n != 0 || noted[cell] == 0))) return false
         // A number written takes the notes of its cell away, and its own note from the cells that can no longer hold it.
-        if (n != 0) { noted[cell] = 0; for (p in board.peers[cell]) noted[p] = noted[p] and (1 shl n).inv() }
+        held[cell] = n; noted[cell] = 0
+        if (n != 0) for (p in board.peers[cell]) noted[p] = noted[p] and (1 shl n).inv()
         moves += "$cell=$n"
         return true
     }

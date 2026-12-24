@@ -159,7 +159,7 @@ check(lambda: steps() == [f"{a}={sol[a]}", f"{e}~1", f"{e}~2"] and (lambda x: x 
 shot("notes"); tap(find("작게 적기 끄기"))
 start(); check(lambda: steps() == [f"{a}={sol[a]}", f"{e}~1", f"{e}~2"] and (lambda x: x and x[1][a]["n"] == sol[a] and x[1][e]["notes"] == [1, 2])(board()), "the number and the notes are there again after a restart", 10)
 b = board(); tap(b[1][e]["at"]); tap(find("고른 칸 지우기"))
-check(lambda: (lambda x: x and x[1][e]["notes"] == [])(board()) and len(steps()) == 5, "the rubber took the notes of the chosen cell away", 10)
+check(lambda: (lambda x: x and x[1][e]["notes"] == [])(board()) and steps() == [f"{a}={sol[a]}", f"{e}~1", f"{e}~2", f"{e}=0"], "the rubber took both notes of the chosen cell away as one move", 10)
 # The rest by the way worked out here, cell by cell.
 for i, c in enumerate(empty[1:]):
     b = board()
@@ -179,8 +179,9 @@ def helped(times, what):
 
 for number_, side in ((2, 4), (5, 6), (9, 6), (15, 9), (22, 9), (30, 9)):
     start(number_); b = wait(board, 10); check(b is not None and b[0] == side, f"board {number_} is {side} by {side}")
-    sol = solved(b, f"board {number_}"); helped(8, f"board {number_}"); time.sleep(.8)
-    x = board(); check(x is not None and sum(1 for c in x[1] if c["n"] and not c["given"]) == 8 and all(c["n"] in (0, sol[i]) for i, c in enumerate(x[1])), f"help wrote eight numbers on board {number_}, each the one worked out here")
+    # Eight numbers by help, or on the smallest boards all but two of them: the last one would end the board.
+    sol = solved(b, f"board {number_}"); many = min(8, sum(1 for c in b[1] if not c["given"]) - 2); helped(many, f"board {number_}"); time.sleep(.8)
+    x = board(); check(x is not None and sum(1 for c in x[1] if c["n"] and not c["given"]) == many and all(c["n"] in (0, sol[i]) for i, c in enumerate(x[1])), f"help wrote {many} numbers on board {number_}, each the one worked out here")
     shot(f"board-{number_:02d}")
 # Help alone fills a board.
 start(3); made = helped(30, "board 3")

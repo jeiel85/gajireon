@@ -76,6 +76,12 @@ class CoreTest {
         assertTrue(f.write(a, 5))
         assertTrue((1..board.side).none { f.noted(a, it) }); assertTrue(peers.none { f.noted(it, 5) }); assertTrue(f.noted(far, 5))
         assertFalse(f.note(a, 2)); assertTrue(f.write(a, 0)); assertTrue(f.note(a, 2)); assertTrue(peers.none { f.noted(it, 5) })
+        // Emptying a cell that holds no number takes all its notes away as one move, which one taking back returns; with no notes it does nothing.
+        assertTrue(f.note(a, 7)); assertTrue(f.note(a, 9)); val before = f.count
+        assertTrue(f.write(a, 0)); assertEquals(before + 1, f.count); assertTrue(f.log.endsWith(",$a=0")); assertTrue((1..board.side).none { f.noted(a, it) }); assertTrue(f.noted(far, 5))
+        assertFalse(f.write(a, 0)); assertEquals(before + 1, f.count)
+        assertTrue(f.undo()); assertEquals(listOf(2, 7, 9), (1..board.side).filter { f.noted(a, it) }); assertEquals(before, f.count)
+        assertEquals(f.log, Filling(board, f.log).log)
     }
 
     @Test fun `a board is done when every cell holds its number, and not before`() {
