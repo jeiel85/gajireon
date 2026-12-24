@@ -43,3 +43,8 @@ python tools/play.py <debug.apk> <release.apk> out   # 에뮬레이터에서 손
 ```
 
 `tools/play.py`는 낭독기에게 알려 주는 칸마다의 숫자를 읽어, 주어진 숫자로 채우는 길이 하나뿐인지 스스로 세어 보고 그 답을 손으로 하듯 적어 넣습니다.
+
+## 그림
+
+- 앱 아이콘은 `art/icon-1024.png`(Codex 이미지 생성으로 그린 원본)를 `res/drawable-nodpi/ic_art.webp`로 맞춰 넣은 것입니다. 벡터 `ic_fg.xml`은 테마 아이콘(단색)용으로 남겨 두었습니다.
+- 게임 안의 그림은 코드로 그립니다(`ui/Draw.kt`).

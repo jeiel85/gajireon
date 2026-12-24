@@ -107,8 +107,6 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() { sound.release(); super.onDestroy() }
 }
 
-private val WORDS = listOf("하나씩 제자리를 찾으면 돼요.", "틀려도 괜찮아요. 지우고 다시 적으면 돼요.", "막히면 작게 적어 두고 다른 칸을 봐요.", "가지런한 판은 보기만 해도 편안해요.", "천천히 채워도 끝은 같아요.")
-
 /** A row, column or box that has just come to hold every number: it glows while [t] goes from 0 to 1. */
 private class Glow(val cells: List<Int>) { var t = 0f }
 private class Mote(var at: Offset, val speed: Offset, var life: Float, val size: Float, val beat: Float)
@@ -254,7 +252,7 @@ private fun Play(filling: Filling, sound: Sound, soundOn: Boolean, setSound: () 
         AnimatedVisibility(finished, Modifier.align(if (wide) Alignment.CenterEnd else Alignment.BottomCenter).padding(top = if (wide && h / px >= 320) 60.dp else 0.dp).fillMaxWidth(column), enter = slideInVertically { it / 2 } + fadeIn()) {
             Column(Modifier.verticalScroll(rememberScrollState()).background(paper.ground.copy(alpha = .92f)).padding(24.dp)) {
                 Text("빈칸 ${board.given.count { !it }}개를\n가지런히 채웠어요", color = paper.ink, fontSize = 30.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold)
-                Text(WORDS[board.number % WORDS.size], Modifier.padding(top = 8.dp, bottom = 20.dp), color = paper.ink, fontSize = 16.sp)
+                Spacer(Modifier.height(20.dp))
                 Button(next, Modifier.widthIn(max = 360.dp).fillMaxWidth().height(56.dp), shape = RoundedCornerShape(28.dp), colors = ButtonDefaults.buttonColors(paper.ink, paper.ground)) { Text("다음 판으로", fontSize = 17.sp, fontWeight = FontWeight.Bold) }
             }
         }
