@@ -251,7 +251,7 @@ private fun Play(filling: Filling, sound: Sound, soundOn: Boolean, setSound: () 
             }
         }
         // On a wide screen the panel stays under the top bar, so the sound and album buttons can still be pressed; a window too low for both gives the panel all of its height.
-        AnimatedVisibility(finished, Modifier.align(if (wide) Alignment.CenterEnd else Alignment.BottomCenter).padding(top = if (wide && h / px >= 360) 60.dp else 0.dp).fillMaxWidth(column), enter = slideInVertically { it / 2 } + fadeIn()) {
+        AnimatedVisibility(finished, Modifier.align(if (wide) Alignment.CenterEnd else Alignment.BottomCenter).padding(top = if (wide && h / px >= 320) 60.dp else 0.dp).fillMaxWidth(column), enter = slideInVertically { it / 2 } + fadeIn()) {
             Column(Modifier.verticalScroll(rememberScrollState()).background(paper.ground.copy(alpha = .92f)).padding(24.dp)) {
                 Text("빈칸 ${board.given.count { !it }}개를\n가지런히 채웠어요", color = paper.ink, fontSize = 30.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold)
                 Text(WORDS[board.number % WORDS.size], Modifier.padding(top = 8.dp, bottom = 20.dp), color = paper.ink, fontSize = 16.sp)
